@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Search Cards</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f6f8fa; padding: 40px; }
+        h1 { color: #333; }
+        form { background: white; padding: 20px; border-radius: 10px; width: 400px; margin-bottom: 30px; }
+        input[type="text"] { width: 100%; padding: 8px; margin: 8px 0; border: 1px solid #ccc; border-radius: 5px; }
+        button { background: #007bff; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        table { border-collapse: collapse; width: 100%; background: white; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+    </style>
+</head>
+<body>
+<nav style="margin-bottom:20px;">
+    <a href="/">🏠 Home</a>
+<!--    <a href="/searchpage" style="margin-left: 20px;">🔍 Search Cards</a>-->
+</nav>
+<h1>Search Cards by Last 4 Digits</h1>
+<form id="searchForm">
+    <label>Enter Last 4 Digits:</label><br>
+    <input type="text" id="last4" maxlength="4" required><br>
+    <button type="submit">Search</button>
+</form>
+
+<table id="results" style="display:none;">
+    <thead>
+    <tr>
+        <th>Cardholder Name</th>
+        <th>Masked PAN</th>
+        <th>Created Time</th>
+    </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<script>
+document.getElementById("searchForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const last4 = document.getElementById("last4").value;
+    const response = await fetch(`/cards/search?last4=${last4}`);
+    const table = document.getElementById("results");
+    const tbody = table.querySelector("tbody");
+    tbody.innerHTML = "";
+
+    if (response.ok) {
+        const data = await response.json();
+        if (data.length === 0) {
+            alert("No cards found for " + last4);
+            table.style.display = "none";
+            return;
+        }
+        data.forEach(card => {
+            const row = `<tr>
+                <td>${card.cardholderName}</td>
+                <td>${card.maskedPan}</td>
+                <td>${card.createdTime}</td>
+            </tr>`;
+            tbody.insertAdjacentHTML("beforeend", row);
+        });
+        table.style.display = "table";
+    } else {
+        alert("Error fetching results!");
+    }
+});
+</script>
+</body>
+</html>
